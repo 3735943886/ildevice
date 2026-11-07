@@ -52,7 +52,7 @@ Design goals, in priority order (informative):
 2. Producer and consumer never need to know each other: everything a consumer needs to use a
    device is in the descriptor.
 3. Additive growth: new devices add properties, roles and fields without breaking anyone.
-4. Small: six value types, one descriptor, no per-device-kind schemas.
+4. Small: seven value types, one descriptor, no per-device-kind schemas.
 
 ## 2. Descriptor
 
@@ -110,7 +110,7 @@ A device is a set of **typed properties**. A property with a standard meaning ca
 
 | field | applies to | meaning |
 |---|---|---|
-| `type` | all (required) | `binary`, `number`, `select`, `text`, `trigger`, `event`. |
+| `type` | all (required) | `binary`, `number`, `select`, `text`, `trigger`, `event`, `image`. |
 | `rw` | all | `true` if the property accepts writes. Default `false`, except `trigger`, which is always writable (P-3). |
 | `role` | all | Standard meaning, section 9. |
 | `requires` | all | A condition on another property of the device that must currently hold for this property to accept writes. A string names a `binary` property that must be `true` (a control that only works while the panel has granted remote start). An object `{ "prop": "mode", "in": ["cool"] }` names a `select` property whose current value must be one of the listed options (a setting that only counts while cooling). |
@@ -123,6 +123,7 @@ A device is a set of **typed properties**. A property with a standard meaning ca
 | `series` | number | `gauge` (default): the value goes up and down. `counter`: a running total that only grows and starts again from zero (energy of a cycle, water dispensed today). |
 | `category` | all | `diagnostic` or `config` (section 11.3). Absent means an ordinary property. |
 | `src` | all | Opaque origin hint (a protocol tag, a Tuya dp id). |
+| `content_type` | image | Media type of the image bytes; defaults to `image/png`. |
 
 - **P-1** `select` and `event` properties MUST have a non-empty `options` list of distinct strings.
 - **P-2** `options` MUST NOT be given on other types, and `min` `max` `step` `unit` `series` MUST NOT
@@ -133,6 +134,8 @@ A device is a set of **typed properties**. A property with a standard meaning ca
   than zero.
 - **P-5** `requires` MUST refer to a property of the same descriptor other than itself: the string form to a `binary` property, the object form to a `select` property with `in` a non-empty list of that property's `options`.
 - **P-6** A consumer MUST NOT interpret `src`.
+- **P-7** An `image` property MUST NOT have `rw: true`. A consumer MUST treat it as read-only if it does.
+- **P-8** Producers SHOULD set `content_type` to a valid media type beginning with `image/`. Consumers MUST use `image/png` when it is absent or invalid.
 
 ## 4. Values
 
@@ -144,6 +147,7 @@ A device is a set of **typed properties**. A property with a standard meaning ca
 | `text` | a non-empty string |
 | `trigger` | never a value. Writing to it (any payload) performs the action. |
 | `event` | never a value: the mirror of a `trigger`. Each time the device does the thing (a button pressed, a door bell rung) the producer emits **one occurrence**, one of `options`. The occurrence *is* the time it happened; there is no timestamp, no state to recover, and the same kind twice in a row is two occurrences. |
+| `image` | opaque image bytes with the declared `content_type` (default `image/png`). |
 
 - **V-1** A property that the device is not currently reporting is *absent*. A producer MUST NOT
   publish a placeholder (`0`, `""`, `null`, `unknown`) for it and MUST emit `Absent` when a value

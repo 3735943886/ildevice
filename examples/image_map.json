@@ -1,0 +1,14 @@
+{
+  "il": 0,
+  "id": "vacuum01",
+  "source": "example",
+  "kind": "vacuum",
+  "label": "Robot vacuum",
+  "props": {
+    "map": {
+      "type": "image",
+      "label": "Map",
+      "content_type": "image/png"
+    }
+  }
+}

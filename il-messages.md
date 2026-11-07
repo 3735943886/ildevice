@@ -40,7 +40,8 @@ device):
 - **W-1** A message MUST be a single JSON object, UTF-8, RFC 8259. A transport MAY wrap it (a
   frame, an HTTP body, a line of a file) but MUST hand the consumer or producer exactly this object.
 - **W-2** `value` in a `value` or `command` message is a JSON value of the property's type: a boolean,
-  a number, or a string. (`select`, `text` and `event` are strings.) A `command` MAY use the wider
+  a number, or a string. (`select`, `text` and `event` are strings; `image` is a base64-encoded
+  string.) A `command` MAY use the wider
   forms of il.md section 5 (`"on"`, `1`); the producer normalises them.
 - **W-3** A receiver MUST ignore a message whose `msg` it does not know, and a field it does not
   know (il.md X-1).
@@ -87,7 +88,8 @@ MQTT's per-topic replay is not an atomic snapshot (il-mqtt.md section 4).
 
 - **W-7** A producer MUST be able to produce, for a device, its **snapshot**: the `descriptor` message,
   then exactly one `value` or `absent` message for each state-bearing property (`binary`, `number`,
-  `select`, `text`), in any order. A missing value MUST be represented by `absent`, so a consumer
+  `select`, `text`, `image`), in any order. A missing value MUST be represented by `absent`, so a
+  consumer
   that already has state can discard stale values. A snapshot MUST NOT include `event` or `reject`.
   A producer MUST answer `sync` with the snapshots of the devices asked for and then resume live
   updates. For each device, the snapshot MUST represent one logical point in time; live updates

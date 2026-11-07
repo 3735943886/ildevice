@@ -16,6 +16,7 @@ so producers on other stacks map in directly:
 | Tuya `value` (with `scale`) | `number` (the producer applies the scale and reports the real unit) |
 | Tuya `enum` | `select` |
 | Tuya `string` | `text` |
+| Image bytes (for example, a vacuum map) | `image` with an optional `content_type` |
 | Tuya `bitmap` / `fault` | `number` (raw) or one `binary` per bit |
 | Tuya `raw` | not represented; keep it private under `x-` |
 | LG TLV tag | per the tag's meaning; the tag goes in `src` |
@@ -174,6 +175,7 @@ What the tenth device changed:
 
 ### Unreleased
 
+- Add the read-only `image` property type, media type metadata, and MQTT raw-byte mapping. This is an additive draft change; `il` remains `0`.
 - Documentation: distinguish release versions from `il`, document the limits of rusthinq
   compatibility evidence, correct consumer mapping guidance, and separate historical findings
   from current roles and resolved gaps. No wire format or normative rule is changed.

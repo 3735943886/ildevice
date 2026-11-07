@@ -13,7 +13,8 @@
     {"type": "select", "value": "two words", "payload": "two words"},
     {"type": "text",   "value": "say \"hi\"", "payload": "say \"hi\"", "note": "not wrapped in quotes"},
     {"type": "text",   "value": "#ff8800", "payload": "#ff8800"},
-    {"type": "event",  "value": "single_click", "payload": "single_click"}
+    {"type": "event",  "value": "single_click", "payload": "single_click"},
+    {"type": "image", "value": "iVBORw0KGgo=", "payload": "iVBORw0KGgo=", "note": "base64 in this JSON vector; MQTT carries the decoded bytes (M-15)"}
   ],
   "state_decode": [
     {"type": "binary", "payload": "true",  "value": true},
@@ -27,7 +28,9 @@
     {"type": "select", "payload": "two words", "value": "two words"},
     {"type": "select", "payload": "",      "value": null},
     {"type": "text",   "payload": "say \"hi\"", "value": "say \"hi\""},
-    {"type": "text",   "payload": "",      "value": null}
+    {"type": "text",   "payload": "",      "value": null},
+    {"type": "image", "payload": "", "value": null},
+    {"type": "image", "payload": "iVBORw0KGgo=", "value": "iVBORw0KGgo="}
   ],
   "write_encode": [
     {"type": "binary", "value": true,  "payload": "true"},

@@ -98,7 +98,7 @@
       "properties": {
         "type": {
           "type": "string",
-          "description": "One of binary, number, select, text, trigger, event; an unknown type is skipped by a consumer (X-2)."
+          "description": "One of binary, number, select, text, trigger, event, image; an unknown type is skipped by a consumer (X-2)."
         },
         "rw": {
           "type": "boolean"
@@ -170,6 +170,11 @@
             "gauge",
             "counter"
           ]
+        },
+        "content_type": {
+          "type": "string",
+          "pattern": "^image/",
+          "description": "Image media type; defaults to image/png."
         },
         "category": {
           "enum": [

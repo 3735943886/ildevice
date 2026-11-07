@@ -65,7 +65,8 @@ with the producer.
 ## State recovery and commands
 
 A `sync` snapshot contains the descriptor and one `value` or `absent` for every state-bearing
-property (W-7). An identical descriptor is not a command to clear the cache. Removed or
+property, including `image` (W-7). Image values are opaque bytes; consumers can display them using
+the property's `content_type` or the `image/png` default. An identical descriptor is not a command to clear the cache. Removed or
 redefined properties must not retain their old cached meaning. Events are occurrences and
 are never replayed as state.
 

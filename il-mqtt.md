@@ -66,6 +66,7 @@ the private extension `x-mqtt` to say where its values are:
 | `binary` | `true` or `false` (a write may also send `on` / `off` / `1` / `0`) |
 | `number` | a decimal number in JSON number syntax; an integral value has no fraction |
 | `select`, `text` | the string as it is, not wrapped in quotes |
+| `image` | raw image bytes; the descriptor's `content_type` (default `image/png`) identifies the media type |
 | `event` | one of the options, as for `select` |
 | `trigger` (write) | any payload, including an empty one |
 
@@ -118,6 +119,9 @@ It MAY show partial state while replay proceeds; this mapping provides no replay
   MUST use that exact string, including any instance suffix. The source MUST be non-empty and
   MUST NOT contain `/`, `+`, `#` or NUL. One instance's Last Will must not mark another instance's
   devices offline. Presence means producer reachability, not freshness of each device's values.
+- **M-15** Image state payloads MUST contain the complete image bytes and MUST be retained. An empty
+  payload means absent; a non-empty payload is one complete image, not a fragment. Consumers MUST
+  use the descriptor's `content_type` (or `image/png`) when interpreting it.
 
 ### Implementation extensions
 
