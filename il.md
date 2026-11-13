@@ -438,6 +438,9 @@ and one that is merely `°C`, and between a `binary` that is a fault and one tha
 | number | `power` | power |
 | number | `volume` | volume of liquid or gas |
 | number | `pm1` `pm25` `pm10` | particulate concentration |
+| number | `carbon_dioxide` `carbon_monoxide` `nitrogen_dioxide` `ozone` `formaldehyde` `volatile_organic_compounds` `radon` | concentration of that substance (section 11.1.1) |
+| select (read only) | any concentration class above | the level of that substance, not a number (section 11.1.1) |
+| select (read only) | `air_quality` | an overall air quality level (section 11.1.1) |
 | binary (read only) | `problem` | true means there is a fault |
 | binary (read only) | `running` | true means it is running |
 | binary (read only) | `heat` | true means it is hot |
@@ -446,6 +449,22 @@ and one that is merely `°C`, and between a `binary` that is a fault and one tha
 | text | `datetime` | an instant as RFC 3339 with an offset (`2026-09-21T14:30:00+09:00`) |
 | trigger | `restart` `identify` `update` | what the action does |
 
+#### 11.1.1 Air quality
+
+The concentration classes are those of the Matter concentration measurement clusters (Matter
+1.2 to 1.5: carbon monoxide, carbon dioxide, nitrogen dioxide, ozone, PM1, PM2.5, PM10,
+formaldehyde, total volatile organic compounds, radon), so that a bridge maps each one to one
+cluster. An air monitor has no composite: it is these properties on any kind.
+
+- **L-3** A concentration `number` MUST carry a unit from section 11.2: `ppm`, `ppb` or `ppt` for parts,
+  `mg/m³`, `μg/m³` or `ng/m³` for mass, `p/m³` for particle count, `Bq/m³` for radon.
+  `volatile_organic_compounds` is the total (TVOC).
+- **L-4** A concentration class on a `select` is the substance's level when the device reports no
+  number. Its options are a subset of `low`, `medium`, `high`, `critical`, in that order.
+- **L-5** `air_quality` options are a subset of `good`, `fair`, `moderate`, `poor`, `very_poor`,
+  `extremely_poor`, in that order (best first). A device with fewer levels uses the names nearest
+  in meaning and SHOULD keep their order; a code it cannot place is `absent`, not a guess.
+
 ### 11.2 Units
 
 - **U-1** A unit is a plain string. A producer SHOULD use the spelling below when the quantity is one
@@ -453,8 +472,8 @@ and one that is merely `°C`, and between a `binary` that is a fault and one tha
 - **U-2** Micro is written `μ` (U+03BC). A consumer that compares units MUST treat U+00B5 and U+03BC
   as the same.
 
-`%` `°C` `K` `W` `Wh` `kWh` `V` `A` `Hz` `s` `min` `h` `mL` `L` `m³` `μg/m³` `ppm` `lx` `Pa` `hPa`
-`m/s` `km/h` `dB`
+`%` `°C` `K` `W` `Wh` `kWh` `V` `A` `Hz` `s` `min` `h` `mL` `L` `m³` `ppm` `ppb` `ppt` `mg/m³`
+`μg/m³` `ng/m³` `p/m³` `Bq/m³` `lx` `Pa` `hPa` `m/s` `km/h` `dB`
 
 ### 11.3 Category
 
