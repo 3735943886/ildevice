@@ -175,6 +175,7 @@ What the tenth device changed:
 
 ### Unreleased
 
+- Add the classes plugs and sensors bridged from Home Assistant carry: `current`, `voltage`, `frequency`, `illuminance` and `battery` numbers, and the read-only binaries `smoke`, `gas`, `carbon_monoxide`, `moisture`, `motion`, `occupancy`, `tamper`, `safety`, `battery_charging`; and the unit `mA`. Additive; `il` remains `0`.
 - Add the air quality classes of the Matter concentration measurement clusters (section 11.1.1: CO2, CO, NO2, O3, formaldehyde, TVOC, radon, beside PM1/2.5/10), their level form on a `select`, the overall `air_quality` level, and the units `ppb`, `ppt`, `mg/m³`, `ng/m³`, `p/m³`, `Bq/m³`. Additive; `il` remains `0`.
 - Add the read-only `image` property type, media type metadata, and MQTT raw-byte mapping. This is an additive draft change; `il` remains `0`.
 - Documentation: distinguish release versions from `il`, document the limits of rusthinq
