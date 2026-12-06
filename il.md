@@ -436,6 +436,11 @@ and one that is merely `°C`, and between a `binary` that is a fault and one tha
 | number | `duration` | a length of time |
 | number | `energy` | energy |
 | number | `power` | power |
+| number | `current` | electric current |
+| number | `voltage` | electric potential |
+| number | `frequency` | frequency of the supply |
+| number | `illuminance` | illuminance |
+| number | `battery` | charge of a battery, in `%` (the device's own also carries the `battery` role) |
 | number | `volume` | volume of liquid or gas |
 | number | `pm1` `pm25` `pm10` | particulate concentration |
 | number | `carbon_dioxide` `carbon_monoxide` `nitrogen_dioxide` `ozone` `formaldehyde` `volatile_organic_compounds` `radon` | concentration of that substance (section 11.1.1) |
@@ -445,6 +450,13 @@ and one that is merely `°C`, and between a `binary` that is a fault and one tha
 | binary (read only) | `running` | true means it is running |
 | binary (read only) | `heat` | true means it is hot |
 | binary (read only) | `door` | true means open |
+| binary (read only) | `smoke` `gas` `carbon_monoxide` | true means it is detected |
+| binary (read only) | `moisture` | true means wet (a leak) |
+| binary (read only) | `motion` | true means motion is detected |
+| binary (read only) | `occupancy` | true means someone is there |
+| binary (read only) | `tamper` | true means it has been tampered with |
+| binary (read only) | `safety` | true means unsafe |
+| binary (read only) | `battery_charging` | true means it is charging |
 | binary (writable) | `outlet` `switch` | the kind of load it switches |
 | text | `datetime` | an instant as RFC 3339 with an offset (`2026-09-21T14:30:00+09:00`) |
 | trigger | `restart` `identify` `update` | what the action does |
@@ -472,7 +484,7 @@ cluster. An air monitor has no composite: it is these properties on any kind.
 - **U-2** Micro is written `μ` (U+03BC). A consumer that compares units MUST treat U+00B5 and U+03BC
   as the same.
 
-`%` `°C` `K` `W` `Wh` `kWh` `V` `A` `Hz` `s` `min` `h` `mL` `L` `m³` `ppm` `ppb` `ppt` `mg/m³`
+`%` `°C` `K` `W` `Wh` `kWh` `V` `A` `mA` `Hz` `s` `min` `h` `mL` `L` `m³` `ppm` `ppb` `ppt` `mg/m³`
 `μg/m³` `ng/m³` `p/m³` `Bq/m³` `lx` `Pa` `hPa` `m/s` `km/h` `dB`
 
 ### 11.3 Category
