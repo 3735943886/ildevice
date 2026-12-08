@@ -61,6 +61,11 @@ not, is its state (K-9). Home Assistant's `lock` entity and Homey's `locked` cap
 out one direction, so a lock that has only `unlock` answers a lock request with an error and sends
 nothing.
 
+An occurrence's data (il.md V-6) goes where the platform puts what comes with an event: Home
+Assistant's `event` entity attributes and its fired state, and Homey Flow trigger tokens. Homey
+declares a card's tokens in the app manifest, so a generic app passes data as tokens it declares
+once (for one, a JSON text) rather than one token per field.
+
 A gap in such a table is fine: it is where a consumer falls back to the generic property.
 
 A consumer reads the messages of [il-messages.md](il-messages.md) over whatever transport carries them

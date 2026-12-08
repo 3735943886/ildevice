@@ -152,6 +152,20 @@
           },
           "kind": {
             "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "description": "The occurrence's data: one JSON value per declared field (il.md V-6).",
+            "propertyNames": {
+              "pattern": "^[a-z0-9_]+$"
+            },
+            "additionalProperties": {
+              "type": [
+                "boolean",
+                "number",
+                "string"
+              ]
+            }
           }
         }
       }

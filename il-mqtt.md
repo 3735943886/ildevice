@@ -16,7 +16,7 @@ messages). It adds nothing to the model. MQTT 3.1.1 or 5.
 |---|---|---|---|
 | `descriptor` | `<il_prefix>/<id>` | yes | the descriptor as JSON; an **empty** payload is `remove` |
 | `value`, `absent` | see "Locating values" | yes | the value, encoded as in section 3; an empty payload is `absent` |
-| `event` | see "Locating values" | **no** | one of the property's `options` |
+| `event` | see "Locating values" | **no** | one of the property's `options`, or a JSON object when the property declares `data` (M-16) |
 | `command` | see "Locating values" | no | the same forms as a value |
 | `reject` | see "Locating values" | no | `{ "prop", "code", "reason" }` as JSON |
 | `presence` | `<il_prefix>/_producer/<source>` | yes | `online` or `offline` |
@@ -67,7 +67,7 @@ the private extension `x-mqtt` to say where its values are:
 | `number` | a decimal number in JSON number syntax; an integral value has no fraction |
 | `select`, `text` | the string as it is, not wrapped in quotes |
 | `image` | raw image bytes; the descriptor's `content_type` (default `image/png`) identifies the media type |
-| `event` | one of the options, as for `select` |
+| `event` | one of the options, as for `select`; for a property that declares `data`, the JSON object of M-16 |
 | `trigger` (write) | any payload, including an empty one |
 
 - **M-8** A descriptor, a value and a removal MUST be published with QoS 1 or 2, and a value or
@@ -93,7 +93,7 @@ the private extension `x-mqtt` to say where its values are:
 | `remove` | publish an empty retained payload on `<il_prefix>/<id>` (after M-11) |
 | `value` | publish (retained) the value on the state topic |
 | `absent` | publish an empty retained payload on the state topic |
-| `event` | publish `kind` on the state topic, **not retained**. Every message is one occurrence, including a repeat of the same kind |
+| `event` | publish `kind` (M-16 when the property declares `data`) on the state topic, **not retained**. Every message is one occurrence, including a repeat of the same kind |
 | `reject` | publish `{ "prop", "code", "reason" }` (not retained) on the `reject` topic |
 | `presence` | M-12 |
 | `command` | a message on a `set` topic; the producer applies the checks of il.md section 5 |
@@ -122,6 +122,11 @@ It MAY show partial state while replay proceeds; this mapping provides no replay
 - **M-15** Image state payloads MUST contain the complete image bytes and MUST be retained. An empty
   payload means absent; a non-empty payload is one complete image, not a fragment. Consumers MUST
   use the descriptor's `content_type` (or `image/png`) when interpreting it.
+- **M-16** Every occurrence of an `event` property that declares `data` is published as one JSON object
+  `{ "kind": "<kind>", "data": { ... } }`, with `data` omitted when the occurrence has none, so that the
+  occurrence and its data arrive in one message. An event property without `data` publishes the bare
+  kind as before. A consumer chooses the form by the descriptor, not by the payload. A consumer that
+  predates `data` reads the object as a kind it does not know and drops the occurrence.
 
 ### Implementation extensions
 

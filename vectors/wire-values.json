@@ -1,5 +1,5 @@
 {
-  "description": "Payloads on the wire for il-mqtt.md section 3 (UTF-8, strings not JSON-quoted). `state_encode`: what a producer publishes for a value. `state_decode`: what a consumer must read from a state payload (null = absent, il.md V-1/V-2; an empty payload is absent, M-10). `write_encode`: what a consumer sends to a set topic for a value. `write_decode`: the value a producer must take from a set payload (before its section 5 checks).",
+  "description": "Payloads on the wire for il-mqtt.md section 3 (UTF-8, strings not JSON-quoted). `state_encode`: what a producer publishes for a value. `state_decode`: what a consumer must read from a state payload (null = absent, il.md V-1/V-2; an empty payload is absent, M-10). `write_encode`: what a consumer sends to a set topic for a value. `write_decode`: the value a producer must take from a set payload (before its section 5 checks). An `event` entry with `data: true` is an occurrence of an event property that declares `data` (M-16): `value` is `{kind, data?}`; member order and whitespace of the JSON object are free, so compare it parsed.",
   "state_encode": [
     {"type": "binary", "value": true,  "payload": "true"},
     {"type": "binary", "value": false, "payload": "false"},
@@ -14,6 +14,10 @@
     {"type": "text",   "value": "say \"hi\"", "payload": "say \"hi\"", "note": "not wrapped in quotes"},
     {"type": "text",   "value": "#ff8800", "payload": "#ff8800"},
     {"type": "event",  "value": "single_click", "payload": "single_click"},
+    {"type": "event",  "data": true, "value": {"kind": "unlocked", "data": {"method": "fingerprint", "user": "Mum"}},
+     "payload": "{\"kind\":\"unlocked\",\"data\":{\"method\":\"fingerprint\",\"user\":\"Mum\"}}"},
+    {"type": "event",  "data": true, "value": {"kind": "locked"}, "payload": "{\"kind\":\"locked\"}",
+     "note": "no data for this occurrence: data omitted, still the object form (M-16)"},
     {"type": "image", "value": "iVBORw0KGgo=", "payload": "iVBORw0KGgo=", "note": "base64 in this JSON vector; MQTT carries the decoded bytes (M-15)"}
   ],
   "state_decode": [

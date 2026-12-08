@@ -124,6 +124,7 @@ A device is a set of **typed properties**. A property with a standard meaning ca
 | `category` | all | `diagnostic` or `config` (section 11.3). Absent means an ordinary property. |
 | `src` | all | Opaque origin hint (a protocol tag, a Tuya dp id). |
 | `content_type` | image | Media type of the image bytes; defaults to `image/png`. |
+| `data` | event | The fields an occurrence may carry (section 4): field name → `{ "type", "options", "unit", "class", "label" }`, `type` one of `binary`, `number`, `select`, `text`. |
 
 - **P-1** `select` and `event` properties MUST have a non-empty `options` list of distinct strings.
 - **P-2** `options` MUST NOT be given on other types, and `min` `max` `step` `unit` `series` MUST NOT
@@ -136,6 +137,10 @@ A device is a set of **typed properties**. A property with a standard meaning ca
 - **P-6** A consumer MUST NOT interpret `src`.
 - **P-7** An `image` property MUST NOT have `rw: true`. A consumer MUST treat it as read-only if it does.
 - **P-8** Producers SHOULD set `content_type` to a valid media type beginning with `image/`. Consumers MUST use `image/png` when it is absent or invalid.
+- **P-9** `data` MUST NOT be given on other types than `event`. Its field names MUST match `[a-z0-9_]+`.
+  A field's `type` MUST be `binary`, `number`, `select` or `text`; P-1 and P-2 apply to a field as to a
+  property (a `select` field has `options`, only a `number` field has `unit`). A field has no `rw`,
+  `role`, `requires` or `group`.
 
 ## 4. Values
 
@@ -146,7 +151,7 @@ A device is a set of **typed properties**. A property with a standard meaning ca
 | `select` | one of `options`, a string |
 | `text` | a non-empty string |
 | `trigger` | never a value. Writing to it (any payload) performs the action. |
-| `event` | never a value: the mirror of a `trigger`. Each time the device does the thing (a button pressed, a door bell rung) the producer emits **one occurrence**, one of `options`. The occurrence *is* the time it happened; there is no timestamp, no state to recover, and the same kind twice in a row is two occurrences. |
+| `event` | never a value: the mirror of a `trigger`. Each time the device does the thing (a button pressed, a door bell rung) the producer emits **one occurrence**, one of `options`. The occurrence *is* the time it happened; there is no timestamp, no state to recover, and the same kind twice in a row is two occurrences. An occurrence MAY carry **data**, values of the fields its property's `data` declares (who unlocked, with what) (V-6). |
 | `image` | opaque image bytes with the declared `content_type` (default `image/png`). |
 
 - **V-1** A property that the device is not currently reporting is *absent*. A producer MUST NOT
@@ -161,6 +166,12 @@ A device is a set of **typed properties**. A property with a standard meaning ca
   same underlying thing, when some values can be reported but not selected.
 - **V-5** A `number` whose value is integral MUST be written without a fraction when the transport
   has a distinction (`5`, not `5.0`).
+- **V-6** An occurrence's data holds only fields its property's `data` declares, each a value of that
+  field's type as in this section. A field the device did not report for this occurrence is left out
+  (V-1, V-2); V-3 applies to a `select` field. Data belongs to that one occurrence: it is not state, a
+  consumer does not keep it as a value, and the next occurrence does not inherit it. Data MUST NOT
+  contain a secret (D-3); a name the owner gave a key or a user, as the device reports it, is not one.
+  A consumer that does not use data still takes the occurrence.
 
 ## 5. Commands
 
@@ -252,7 +263,7 @@ Driver::handle(now, Input) -> Vec<Output>
 | `Descriptor(desc)` | the device's description |
 | `Value { prop, value }` | a property now has this value |
 | `Absent { prop }` | a property no longer has a value |
-| `Event { prop, kind }` | an `event` property happened once |
+| `Event { prop, kind, data? }` | an `event` property happened once, with its data (V-6) if any |
 | `SendFrame(bytes)` / `SendMessage { channel, json }` | write to the device |
 | `SetTimer { name, after }` / `CancelTimer(name)` | schedule or cancel a wake-up |
 | `Reject { prop, code, reason }` | a command could not be honoured (`code` from section 5) |
@@ -526,8 +537,8 @@ cluster. An air monitor has no composite: it is these properties on any kind.
 An implementation conforms as one or more of these; each is a list of the rules above.
 
 - **Descriptor**: valid against [schema/descriptor.schema.json](schema/descriptor.schema.json) and
-  D-1..D-4, P-1..P-5, O-5, O-6, G-5.
-- **Producer**: emits conforming descriptors (D-5); V-1..V-3, V-5; checks every write as in section
+  D-1..D-4, P-1..P-5, P-9, O-5, O-6, G-5.
+- **Producer**: emits conforming descriptors (D-5); V-1..V-3, V-5, V-6; checks every write as in section
   5 (C-1..C-4); A-1..A-3; S-1..S-3.
 - **Driver**: R-1..R-7, and section 5 for the writes it receives; passes the vectors in
   [vectors/](vectors/).

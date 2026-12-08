@@ -29,6 +29,42 @@
       "unit": "%",
       "min": 0,
       "max": 100
+    },
+    "activity": {
+      "type": "event",
+      "options": [
+        "locked",
+        "unlocked",
+        "key_added",
+        "key_removed",
+        "door_left_open"
+      ],
+      "data": {
+        "method": {
+          "type": "select",
+          "options": [
+            "keypad",
+            "fingerprint",
+            "card",
+            "remote",
+            "inside",
+            "auto"
+          ]
+        },
+        "key_type": {
+          "type": "select",
+          "options": [
+            "code",
+            "fingerprint",
+            "card",
+            "ekey"
+          ]
+        },
+        "user": {
+          "type": "text",
+          "label": "Key name"
+        }
+      }
     }
   }
 }
