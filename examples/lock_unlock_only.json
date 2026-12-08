@@ -1,0 +1,70 @@
+{
+  "il": 0,
+  "id": "00000000-0000-0000-0000-000000000001",
+  "source": "zigbang",
+  "kind": "lock",
+  "class": "door_lock",
+  "label": "Front door",
+  "props": {
+    "available": {
+      "type": "binary",
+      "role": "available"
+    },
+    "locked": {
+      "type": "binary",
+      "role": "locked"
+    },
+    "lock_state": {
+      "type": "select",
+      "role": "lock_state",
+      "options": ["locked", "unlocked", "jammed"]
+    },
+    "unlock": {
+      "type": "trigger",
+      "role": "unlock"
+    },
+    "battery": {
+      "type": "number",
+      "role": "battery",
+      "unit": "%",
+      "min": 0,
+      "max": 100
+    },
+    "activity": {
+      "type": "event",
+      "options": [
+        "locked",
+        "unlocked",
+        "key_added",
+        "key_removed",
+        "door_left_open"
+      ],
+      "data": {
+        "method": {
+          "type": "select",
+          "options": [
+            "keypad",
+            "fingerprint",
+            "card",
+            "remote",
+            "inside",
+            "auto"
+          ]
+        },
+        "key_type": {
+          "type": "select",
+          "options": [
+            "code",
+            "fingerprint",
+            "card",
+            "ekey"
+          ]
+        },
+        "user": {
+          "type": "text",
+          "label": "Key name"
+        }
+      }
+    }
+  }
+}

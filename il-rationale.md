@@ -169,12 +169,15 @@ What the tenth device changed:
   (section 5 below): unlisted `select` values (V-3), where `Reject` goes (il-mqtt), and the initial
   value of `available` (A-2).
 - **Reserved for later, deliberately absent from v0:** structured values. (One-shot events
-  are no longer reserved: they are the `event` type.)
+  are no longer reserved: they are the `event` type; their `data` is a flat set of declared typed
+  fields, not a structured value.)
 
 ## 4. Changelog
 
 ### Unreleased
 
+- Add `data` on an `event` property: the fields an occurrence may carry (who unlocked a door, with what), sent with the occurrence (P-9, V-6; il-messages.md `event.data`). **Breaking** on MQTT for event properties that declare it: their occurrences are a JSON object (M-16), which a consumer that predates it drops as an unknown kind. Events without `data` are unchanged; `il` remains `0`.
+- Add the lock roles `lock` and `unlock` (triggers). A lock with either forms the composite even when its `locked` is read only; an action it lacks is not offered (K-9). `unlock` joins S-1's list. Additive; `il` remains `0`.
 - Add the class `time` on a `text`: a time of day, 24-hour `HH:MM`, for settings such as a do-not-disturb window or a clock. A consumer that does not know it shows a text, as before (L-1). Additive; `il` remains `0`.
 - Add the classes plugs and sensors bridged from Home Assistant carry: `current`, `voltage`, `frequency`, `illuminance` and `battery` numbers, and the read-only binaries `smoke`, `gas`, `carbon_monoxide`, `moisture`, `motion`, `occupancy`, `tamper`, `safety`, `battery_charging`; and the unit `mA`. Additive; `il` remains `0`.
 - Add the air quality classes of the Matter concentration measurement clusters (section 11.1.1: CO2, CO, NO2, O3, formaldehyde, TVOC, radon, beside PM1/2.5/10), their level form on a `select`, the overall `air_quality` level, and the units `ppb`, `ppt`, `mg/m³`, `ng/m³`, `p/m³`, `Bq/m³`. Additive; `il` remains `0`.
@@ -287,3 +290,32 @@ it had not been used by a released producer. A cover that has a `position` still
 A lock's `locked` is a boolean, so a bolt that is moving or blocked had no way to be shown; Home Assistant and Matter both
 have `locking`, `unlocking`, `jammed`, and a released latch. `lock_state` is a read-only companion (K-8) and does not replace
 `locked`, which is still what is written and what makes the composite (K-6): a state alone is not a control.
+
+### Locks operated by command (`lock`, `unlock`)
+
+Found by the Zigbang door lock (a Korean Wi-Fi door lock, local through zigbang-relay). It reports whether it is locked
+and whether the bolt is jammed, and it can be unlocked remotely by a command (open, with a key it holds), but there is no
+command to lock it: it locks itself a few seconds after the door closes. A writable `locked` would have said it can be
+locked, and answering every `true` with `unsupported` is the lock that answers commands with an error that K-6 was written
+against. A read-only `locked` gave no lock at all.
+
+The actions became triggers, as a cover's `open` and `close` are beside its `position` (K-2): a lock is formed by a
+writable `locked` or by either trigger, and an action the lock has no way to do is not offered (K-9). A write of `locked`
+remains the form for a lock whose wire is a state; a lock may have both. Only `unlock` is guarded by S-1: locking a door
+from afar is not what S-1 protects against. Home Assistant's lock entity has no flag for "unlock only", so the Home
+Assistant consumer refuses the lock service there; Homey's `locked` capability is the same.
+
+### Event data
+
+Found by the Zigbang door lock. Its activity record says not only that the door was unlocked but how (fingerprint,
+code, card, remote) and with whose key, and that a key was added or removed and which. An `event` carried only its kind,
+so the rest had to become properties (`last_user`, `last_method`). Those are state, retained per topic: they arrive
+separately from the occurrence, a consumer can see the occurrence before or after them, and the second of two quick
+unlocks overwrites the first's. Who and how belong to the occurrence.
+
+`data` declares the fields in the descriptor, typed like properties, so a consumer knows them before the first
+occurrence (Homey needs Flow tokens up front) and can check them. It is flat: each field is a single value of a property
+type, which is all the lock needed and keeps structured values out of the model (section 3). Data is not a timestamp:
+the occurrence still is its time. On MQTT the kind and data must arrive together, so an event that declares data sends one
+JSON object; the kind of an event without data stays a bare string, and nothing changes for those.
+

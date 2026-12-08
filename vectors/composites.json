@@ -541,6 +541,77 @@
       "no_composite": []
     },
     {
+      "name": "a lock that is only unlocked by a command forms the composite with a read-only locked (K-6, K-9)",
+      "descriptor": {
+        "il": 0,
+        "id": "dev1",
+        "kind": "lock",
+        "props": {
+          "lk": {
+            "type": "binary",
+            "role": "locked"
+          },
+          "ls": {
+            "type": "select",
+            "role": "lock_state",
+            "options": [
+              "locked",
+              "unlocked",
+              "jammed"
+            ]
+          },
+          "ul": {
+            "type": "trigger",
+            "role": "unlock"
+          }
+        }
+      },
+      "composites": [
+        {
+          "kind": "lock",
+          "group": null,
+          "roles": {
+            "unlock": "ul"
+          },
+          "optional": {
+            "locked": "lk",
+            "lock_state": "ls"
+          }
+        }
+      ],
+      "no_composite": []
+    },
+    {
+      "name": "lock and unlock triggers alone form a lock that does not report its state (K-9)",
+      "descriptor": {
+        "il": 0,
+        "id": "dev1",
+        "kind": "lock",
+        "props": {
+          "l": {
+            "type": "trigger",
+            "role": "lock"
+          },
+          "u": {
+            "type": "trigger",
+            "role": "unlock"
+          }
+        }
+      },
+      "composites": [
+        {
+          "kind": "lock",
+          "group": null,
+          "roles": {
+            "lock": "l",
+            "unlock": "u"
+          },
+          "optional": {}
+        }
+      ],
+      "no_composite": []
+    },
+    {
       "name": "a kinded group is a composite of its own and the main composite leaves its properties out (G-1)",
       "descriptor": {
         "il": 0,

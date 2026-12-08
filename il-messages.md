@@ -24,7 +24,7 @@ device):
 | `remove` | `id` | the device is gone; forget it and its values |
 | `value` | `id`, `prop`, `value` | the property now has this value |
 | `absent` | `id`, `prop` | the property no longer has a value |
-| `event` | `id`, `prop`, `kind` | an `event` property happened once; `kind` is one of its `options` |
+| `event` | `id`, `prop`, `kind`, `data`? | an `event` property happened once; `kind` is one of its `options`, `data` an object of its declared fields (il.md V-6) |
 | `reject` | `id`, `prop`, `code`, `reason`? | a write could not be honoured (il.md section 5) |
 | `presence` | `source`, `online` | the producer named `source` is reachable (`true`) or not (`false`) |
 
@@ -42,7 +42,9 @@ device):
 - **W-2** `value` in a `value` or `command` message is a JSON value of the property's type: a boolean,
   a number, or a string. (`select`, `text` and `event` are strings; `image` is a base64-encoded
   string.) A `command` MAY use the wider
-  forms of il.md section 5 (`"on"`, `1`); the producer normalises them.
+  forms of il.md section 5 (`"on"`, `1`); the producer normalises them. `data` in an `event` message
+  is an object whose members are JSON values of the same kinds, one per declared field; it is omitted
+  when the occurrence has no data.
 - **W-3** A receiver MUST ignore a message whose `msg` it does not know, and a field it does not
   know (il.md X-1).
 - **W-4** A `value` message MUST NOT name a `trigger` or an `event`; an `event` message MUST name an
@@ -61,6 +63,7 @@ Independent message examples (JSON Lines; not one JSON document or a complete se
 { "msg": "value",   "id": "d1", "prop": "power", "value": true }
 { "msg": "absent",  "id": "d1", "prop": "power" }
 { "msg": "event",   "id": "d2", "prop": "press", "kind": "double" }
+{ "msg": "event",   "id": "d3", "prop": "activity", "kind": "unlocked", "data": { "method": "fingerprint", "user": "Mum" } }
 { "msg": "command", "id": "d1", "prop": "power", "value": "off" }
 { "msg": "reject",  "id": "d1", "prop": "target", "code": "out_of_range", "reason": "max is 70" }
 { "msg": "presence", "source": "rusthinq", "online": true }

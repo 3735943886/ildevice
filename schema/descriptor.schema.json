@@ -176,6 +176,16 @@
           "pattern": "^image/",
           "description": "Image media type; defaults to image/png."
         },
+        "data": {
+          "type": "object",
+          "description": "Event only: the fields an occurrence may carry (il.md P-9, V-6).",
+          "propertyNames": {
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/event_field"
+          }
+        },
         "category": {
           "enum": [
             "diagnostic",
@@ -323,6 +333,32 @@
               "rw": {
                 "const": false
               }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "binary",
+                  "number",
+                  "select",
+                  "text",
+                  "trigger",
+                  "image"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "data"
+              ]
             }
           }
         },
@@ -864,6 +900,44 @@
           "if": {
             "properties": {
               "role": {
+                "const": "unlock"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "const": "trigger"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "lock"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "const": "trigger"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
                 "const": "opened"
               }
             },
@@ -1094,6 +1168,84 @@
               "rw": {
                 "const": false
               }
+            }
+          }
+        }
+      ]
+    },
+    "event_field": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "binary",
+            "number",
+            "select",
+            "text"
+          ]
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "unit": {
+          "type": "string"
+        },
+        "class": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "select"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "options"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "options"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "number"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "unit"
+              ]
             }
           }
         }
