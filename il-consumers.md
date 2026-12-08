@@ -34,6 +34,7 @@ property's `type`, `unit`, `min`/`max`/`step` and `options`).
 | `locked` | `lock.lock` / `unlock` | `door_lock.lock_door` / `unlock_door` |
 | `lock_state` | `lock` state (`locked`, `unlocked`, `locking`, `unlocking`, `jammed`, `open`) | `door_lock.lock_state` |
 | `unlatch` | `lock.open` | `door_lock.unlatch_door` |
+| `lock` `unlock` | `lock.lock` / `unlock` | `door_lock.lock_door` / `unlock_door` |
 | `opened` | `valve` (`is_closed` is its negation) | `valve_configuration_and_control.current_state` |
 | `alarm_state` | `alarm_control_panel` state | no standard attribute |
 | `arm_home` `arm_away` `arm_night` `disarm` | `alarm_control_panel` arm / disarm services | no standard attribute |
@@ -54,7 +55,11 @@ check the condition of the specific property being written; one conditional sett
 make the entire composite unavailable. The producer still validates every write.
 
 A `locked` or `opened` property that is not `rw` is a read-only state and does not form a lock
-or valve composite (K-6). A binary sensor or a native read-only presentation can show it.
+or valve composite (K-6). A binary sensor or a native read-only presentation can show it. A lock
+with a `lock` or `unlock` trigger is the exception: it is a lock, and its `locked`, read only or
+not, is its state (K-9). Home Assistant's `lock` entity and Homey's `locked` capability cannot leave
+out one direction, so a lock that has only `unlock` answers a lock request with an error and sends
+nothing.
 
 A gap in such a table is fine: it is where a consumer falls back to the generic property.
 

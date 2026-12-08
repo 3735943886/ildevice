@@ -322,6 +322,7 @@ Access: `ro` read only; `rw` writable, and a producer MUST NOT declare it read o
 | `locked` | binary | rw? | | a lock's bolt: `true` locked, `false` unlocked |
 | `lock_state` | select | ro | `locked`, `unlocked`, `locking`, `unlocking`, `jammed`, `open` | a lock's state, including the moves between and a fault; `open` is the latch released |
 | `unlatch` | trigger | rw? | | release a lock's latch without leaving it unlocked (open the door) |
+| `lock` `unlock` | trigger | rw? | | lock or unlock the bolt, for a lock that is operated by a command rather than by writing a state (a door lock that can be unlocked remotely but locks itself) |
 | `opened` | binary | rw? | | a valve: `true` open, `false` closed |
 | `alarm_state` | select | ro | `disarmed`, `armed_home`, `armed_away`, `armed_night`, `arming`, `pending`, `triggered` | state of an alarm panel |
 | `arm_home` `arm_away` `arm_night` | trigger | rw? | | arm the panel in that mode |
@@ -348,7 +349,7 @@ properties are only plain properties.
 |---|---|---|
 | `light` | `on` | `brightness`, `color_temperature`, `color`, `color_mode` |
 | `cover` | `position`, or `open`, or `close` | `tilt`, `cover_state`, `stop`, `open`, `close`, `position` |
-| `lock` | `locked`, writable | `lock_state`, `unlatch` |
+| `lock` | `locked` writable, or `unlock`, or `lock` | `locked`, `lock_state`, `unlatch`, `lock`, `unlock` |
 | `valve` | `opened`, writable | |
 | `siren` | `on` | |
 | `switch` | `on` | |
@@ -379,6 +380,8 @@ properties are only plain properties.
   This is what S-1 produces when the owner has not asked for remote control: a door that reports `locked` and cannot be
   unlocked from here is a state to show, not a lock to offer. A consumer MAY present that plain property in a native
   read-only form (a contact or lock-state sensor); that is presentation of a plain property, not the composite.
+  A lock is also operated by its `lock` and `unlock` triggers: a lock with either forms the composite whether its
+  `locked` is writable, read only or missing (K-9).
 
 - **K-7** A cover is closed when its `position` is `0`; a cover with no `position` is closed when `cover_state` is `closed`.
   When both are present `position` decides whether it is closed and `cover_state` says whether it is moving. A cover with
@@ -386,6 +389,11 @@ properties are only plain properties.
 - **K-8** `locked` is `true` exactly when `lock_state` is `locked`. A consumer that has `lock_state` uses it for the state
   (it alone can say `locking`, `unlocking`, `jammed`, `open`) and writes `locked` to lock and unlock; without it, `locked`
   is the state. `lock_state` alone does not form a lock (K-6).
+- **K-9** A consumer locks with the `lock` trigger when the composite has one, else by writing `locked` `true`, and
+  unlocks with `unlock`, else by writing `locked` `false`. An action that neither offers is not supported: a lock with
+  only `unlock` (one that locks itself) can be unlocked and not locked. A consumer MUST NOT offer that action when it
+  can leave it out, and one whose native lock always has both answers it as a failure without writing anything (S-3).
+  The state is `lock_state`, else `locked`; a lock with neither does not report its state.
 
 ### Groups
 
@@ -496,7 +504,7 @@ cluster. An air monitor has no composite: it is these properties on any kind.
 
 ## 12. Safety
 
-- **S-1** A producer MUST publish `locked`, `unlatch`, `disarm` and any control that starts heating or
+- **S-1** A producer MUST publish `locked`, `unlock`, `unlatch`, `disarm` and any control that starts heating or
   motion of a hazardous device (a cooktop ring, a garage door) read only or not at all, unless the
   owner has asked for remote control. A `trigger` cannot be read only (P-3): a producer MUST
   omit such a trigger until remote control is authorised, and emit a changed descriptor (D-5)
@@ -505,8 +513,9 @@ cluster. An air monitor has no composite: it is these properties on any kind.
   the others.
 - **S-2** A producer SHOULD tie such a control to a property the device reports when remote operation
   is allowed, using `requires`.
-- **S-3** A `locked` property that is not `rw` is a read-only state, not a lock; a consumer MUST NOT
-  offer a lock it cannot operate.
+- **S-3** A `locked` property that is not `rw` is a read-only state, not a lock, unless the lock also
+  has a `lock` or `unlock` trigger (K-9); a consumer MUST NOT offer a lock, or an action of one, that it cannot
+  operate.
 - **S-4** Fault and door-open state are properties with `class: "problem"` / `"door"`, not roles.
 - **S-5** Authentication and authorisation of writes belong to the transport and the deployment; a
   producer that receives a write it is not allowed to accept from that sender SHOULD answer with
@@ -522,7 +531,7 @@ An implementation conforms as one or more of these; each is a list of the rules 
   5 (C-1..C-4); A-1..A-3; S-1..S-3.
 - **Driver**: R-1..R-7, and section 5 for the writes it receives; passes the vectors in
   [vectors/](vectors/).
-- **Consumer**: X-1..X-5, V-3 (tolerance), P-6, L-1, U-2, K-3, K-4, G-3..G-4, S-3.
+- **Consumer**: X-1..X-5, V-3 (tolerance), P-6, L-1, U-2, K-3, K-4, K-9, G-3..G-4, S-3.
 - **Messages**: [il-messages.md](il-messages.md) W-1..W-13, checked against
   [schema/message.schema.json](schema/message.schema.json). A producer also produces snapshots (W-7).
 - **Transport mapping**: says how each message of il-messages.md section 1 is carried and how W-7..W-12

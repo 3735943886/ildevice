@@ -175,6 +175,7 @@ What the tenth device changed:
 
 ### Unreleased
 
+- Add the lock roles `lock` and `unlock` (triggers). A lock with either forms the composite even when its `locked` is read only; an action it lacks is not offered (K-9). `unlock` joins S-1's list. Additive; `il` remains `0`.
 - Add the class `time` on a `text`: a time of day, 24-hour `HH:MM`, for settings such as a do-not-disturb window or a clock. A consumer that does not know it shows a text, as before (L-1). Additive; `il` remains `0`.
 - Add the classes plugs and sensors bridged from Home Assistant carry: `current`, `voltage`, `frequency`, `illuminance` and `battery` numbers, and the read-only binaries `smoke`, `gas`, `carbon_monoxide`, `moisture`, `motion`, `occupancy`, `tamper`, `safety`, `battery_charging`; and the unit `mA`. Additive; `il` remains `0`.
 - Add the air quality classes of the Matter concentration measurement clusters (section 11.1.1: CO2, CO, NO2, O3, formaldehyde, TVOC, radon, beside PM1/2.5/10), their level form on a `select`, the overall `air_quality` level, and the units `ppb`, `ppt`, `mg/m³`, `ng/m³`, `p/m³`, `Bq/m³`. Additive; `il` remains `0`.
@@ -287,3 +288,17 @@ it had not been used by a released producer. A cover that has a `position` still
 A lock's `locked` is a boolean, so a bolt that is moving or blocked had no way to be shown; Home Assistant and Matter both
 have `locking`, `unlocking`, `jammed`, and a released latch. `lock_state` is a read-only companion (K-8) and does not replace
 `locked`, which is still what is written and what makes the composite (K-6): a state alone is not a control.
+
+### Locks operated by command (`lock`, `unlock`)
+
+Found by the Zigbang door lock (a Korean Wi-Fi door lock, local through zigbang-relay). It reports whether it is locked
+and whether the bolt is jammed, and it can be unlocked remotely by a command (open, with a key it holds), but there is no
+command to lock it: it locks itself a few seconds after the door closes. A writable `locked` would have said it can be
+locked, and answering every `true` with `unsupported` is the lock that answers commands with an error that K-6 was written
+against. A read-only `locked` gave no lock at all.
+
+The actions became triggers, as a cover's `open` and `close` are beside its `position` (K-2): a lock is formed by a
+writable `locked` or by either trigger, and an action the lock has no way to do is not offered (K-9). A write of `locked`
+remains the form for a lock whose wire is a state; a lock may have both. Only `unlock` is guarded by S-1: locking a door
+from afar is not what S-1 protects against. Home Assistant's lock entity has no flag for "unlock only", so the Home
+Assistant consumer refuses the lock service there; Homey's `locked` capability is the same.

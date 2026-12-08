@@ -864,6 +864,44 @@
           "if": {
             "properties": {
               "role": {
+                "const": "unlock"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "const": "trigger"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "lock"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "const": "trigger"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
                 "const": "opened"
               }
             },
