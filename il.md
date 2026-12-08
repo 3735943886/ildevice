@@ -459,6 +459,7 @@ and one that is merely `°C`, and between a `binary` that is a fault and one tha
 | binary (read only) | `battery_charging` | true means it is charging |
 | binary (writable) | `outlet` `switch` | the kind of load it switches |
 | text | `datetime` | an instant as RFC 3339 with an offset (`2026-09-21T14:30:00+09:00`) |
+| text | `time` | a time of day without a date or zone, 24-hour `HH:MM` (`07:30`, `23:00`). A consumer writes the same form; a producer whose device takes only some times (on the half hour) rejects the others with `invalid_value` |
 | trigger | `restart` `identify` `update` | what the action does |
 
 #### 11.1.1 Air quality

@@ -43,7 +43,7 @@ property's `type`, `unit`, `min`/`max`/`step` and `options`).
 
 Non-role fields map too. A property `class` maps to a supported Home Assistant `device_class`
 when the platform recognises it; spellings are not always identical (`datetime` maps to
-`timestamp`). `series: counter` normally maps to `state_class: total_increasing`, and `gauge`
+`timestamp`; a writable `time` text maps to a `time` entity). `series: counter` normally maps to `state_class: total_increasing`, and `gauge`
 to `measurement`, subject to that platform's device-class restrictions. `category` maps to
 `entity_category`. Unknown classes do not prevent the property from being used.
 

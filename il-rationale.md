@@ -175,6 +175,7 @@ What the tenth device changed:
 
 ### Unreleased
 
+- Add the class `time` on a `text`: a time of day, 24-hour `HH:MM`, for settings such as a do-not-disturb window or a clock. A consumer that does not know it shows a text, as before (L-1). Additive; `il` remains `0`.
 - Add the classes plugs and sensors bridged from Home Assistant carry: `current`, `voltage`, `frequency`, `illuminance` and `battery` numbers, and the read-only binaries `smoke`, `gas`, `carbon_monoxide`, `moisture`, `motion`, `occupancy`, `tamper`, `safety`, `battery_charging`; and the unit `mA`. Additive; `il` remains `0`.
 - Add the air quality classes of the Matter concentration measurement clusters (section 11.1.1: CO2, CO, NO2, O3, formaldehyde, TVOC, radon, beside PM1/2.5/10), their level form on a `select`, the overall `air_quality` level, and the units `ppb`, `ppt`, `mg/m³`, `ng/m³`, `p/m³`, `Bq/m³`. Additive; `il` remains `0`.
 - Add the read-only `image` property type, media type metadata, and MQTT raw-byte mapping. This is an additive draft change; `il` remains `0`.
@@ -233,7 +234,7 @@ proposals. Each is a default that a later device can overturn by the rules of se
 | Step and range check | inclusive range, exact decimal step, 1e-9 tolerance for floats | C-3 |
 | What a composite needs | a required and an optional role list per kind | section 10 |
 | `requires` naming a `select` value | adopted as an object form `{ prop, in }`; the string form stays | P-5 |
-| Structured / date-time value | no new type; a `text` with class `datetime` (RFC 3339 with offset). A driver whose wire has no year or zone reports plain text without the class | section 11.1 |
+| Structured / date-time value | no new type; a `text` with class `datetime` (RFC 3339 with offset), or class `time` for a time of day (`HH:MM`). A driver whose wire has no year or zone reports plain text without the class, or `time` when it is a time of day | section 11.1 |
 | `camera`, `alarm_control_panel`, `vacuum` | `alarm` and `vacuum` composites with provisional roles taken from Home Assistant and Matter, not yet tried on a device; `camera` has no composite (motion and recording switches are plain properties) | section 10 |
 | Producer presence | a `presence` message (MQTT: a retained topic with a Last Will) | il-messages.md W-6 |
 | Message size | descriptor 64 KiB, text 1 KiB | W-13 |
