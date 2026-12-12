@@ -341,12 +341,14 @@ Access: `ro` read only; `rw` writable, and a producer MUST NOT declare it read o
 | `vacuum_state` | select | ro | `cleaning`, `docked`, `paused`, `returning`, `idle`, `error` | what a robot vacuum is doing |
 | `start` `pause` `return_home` `locate` | trigger | rw | | start or resume cleaning, pause, send to the dock, make it announce itself |
 | `battery` | number | ro | `%` | battery charge of the device |
+| `operation_state` | select | ro | `stopped`, `running`, `paused`, `error` | what an appliance with a programme or cycle (washer, dryer, dishwasher, oven) is doing now; the device's own phases (`washing`, `rinsing`, `spinning`, `drying`) are additions, each nearer in meaning to `running` |
+| `remaining_time` | number | ro | `min` or `s` | time left in the current programme or cycle; `0` or absent when none is running. A consumer reads the unit |
 
-- **O-6** `available`, `current_*`, `action`, `color_mode`, `cover_state`, `lock_state`, `alarm_state`, `vacuum_state` and `battery` are read only, and a producer
+- **O-6** `available`, `current_*`, `action`, `color_mode`, `cover_state`, `lock_state`, `alarm_state`, `vacuum_state`, `operation_state`, `remaining_time` and `battery` are read only, and a producer
   MUST NOT declare them `rw`.
 - **O-7** Positions are normalised by the producer to percent with `100` open, whatever the wire,
   its `control_back_mode` or the consumer (Matter counts `0` as open) does.
-- **O-8** A `select` role whose registry values are listed (`cover_state`, `lock_state`, `color_mode`, `alarm_state`, `vacuum_state`) MUST use those
+- **O-8** A `select` role whose registry values are listed (`cover_state`, `lock_state`, `color_mode`, `alarm_state`, `vacuum_state`, `operation_state`) MUST use those
   tokens for what they name; the device's own tokens are additions.
 
 ## 10. Kinds and composites
@@ -372,7 +374,7 @@ properties are only plain properties.
 
 `class` refines a kind (`curtain`, `blind`, `garage_door`, `gate`, `door_lock`, `air_conditioner`,
 `dehumidifier`, `air_purifier`); it changes no requirement. Other kinds seen so far
-(`dispenser`, `washer`, `dryer`, `clothing_care`, `cooktop`, `camera`) have no composite. A camera's motion and recording switches are plain properties; its stream is outside the IL.
+(`dispenser`, `washer`, `dryer`, `clothing_care`, `cooktop`, `camera`) have no composite. Their `operation_state` and `remaining_time` are roles on plain properties, read on any kind. A camera's motion and recording switches are plain properties; its stream is outside the IL.
 
 - **K-1** A light is `on` plus whichever of `brightness`, `color_temperature`, `color` it has; a
   consumer derives the supported modes from which roles are present, and none is on/off only.
@@ -465,6 +467,7 @@ and one that is merely `°C`, and between a `binary` that is a fault and one tha
 | number | `carbon_dioxide` `carbon_monoxide` `nitrogen_dioxide` `ozone` `formaldehyde` `volatile_organic_compounds` `radon` | concentration of that substance (section 11.1.1) |
 | select (read only) | any concentration class above | the level of that substance, not a number (section 11.1.1) |
 | select (read only) | `air_quality` | an overall air quality level (section 11.1.1) |
+| select (read only) | `battery` | the charge of a battery as a level, for a device that reports no percentage (L-6) |
 | binary (read only) | `problem` | true means there is a fault |
 | binary (read only) | `running` | true means it is running |
 | binary (read only) | `heat` | true means it is hot |
@@ -496,6 +499,10 @@ cluster. An air monitor has no composite: it is these properties on any kind.
 - **L-5** `air_quality` options are a subset of `good`, `fair`, `moderate`, `poor`, `very_poor`,
   `extremely_poor`, in that order (best first). A device with fewer levels uses the names nearest
   in meaning and SHOULD keep their order; a code it cannot place is `absent`, not a guess.
+- **L-6** `battery` on a `select` has options that are a subset of `critical`, `low`, `medium`, `high`,
+  `full`, in that order (emptiest first). A device with fewer levels uses the names nearest in
+  meaning; a code it cannot place is `absent`. A consumer that wants a low-battery alarm treats
+  `low` and `critical` as low. It does not carry the `battery` role, which is a percentage.
 
 ### 11.2 Units
 

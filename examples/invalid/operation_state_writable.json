@@ -1,0 +1,16 @@
+{
+  "il": 0,
+  "id": "00000000-0000-0000-0000-000000000000",
+  "x-violates": "O-6",
+  "props": {
+    "p": {
+      "type": "select",
+      "rw": true,
+      "role": "operation_state",
+      "options": [
+        "stopped",
+        "running"
+      ]
+    }
+  }
+}

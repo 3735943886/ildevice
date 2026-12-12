@@ -127,6 +127,12 @@ It MAY show partial state while replay proceeds; this mapping provides no replay
   occurrence and its data arrive in one message. An event property without `data` publishes the bare
   kind as before. A consumer chooses the form by the descriptor, not by the payload. A consumer that
   predates `data` reads the object as a kind it does not know and drops the occurrence.
+- **M-17** After every connection to the broker, the first and each reconnection, a producer MUST
+  publish again its presence (M-12), the descriptor of every device it holds, and the current value
+  of every property that has one (an empty payload for one that is absent). A broker may lose
+  retained messages (one without persistence, or one restarted inside a hub), and a reconnection is
+  often the only sign of it. A producer MAY skip a topic it knows the broker still holds, for
+  instance one it published on the same broker session.
 
 ### Implementation extensions
 

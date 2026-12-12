@@ -41,6 +41,8 @@ property's `type`, `unit`, `min`/`max`/`step` and `options`).
 | `vacuum_state` | `vacuum` activity | `rvc_operational_state.operational_state` |
 | `start` `pause` `return_home` `locate` | `vacuum` start / pause / return_to_base / locate | `rvc_operational_state` commands |
 | `battery` | `sensor` with `device_class: battery` | `power_source.bat_percent_remaining` |
+| `operation_state` | `sensor` with `device_class: enum` | `operational_state.operational_state` (`stopped`, `running`, `paused`, `error`) |
+| `remaining_time` | `sensor` with `device_class: duration` | `operational_state.countdown_time` (seconds) |
 
 Non-role fields map too. A property `class` maps to a supported Home Assistant `device_class`
 when the platform recognises it; spellings are not always identical (`datetime` maps to

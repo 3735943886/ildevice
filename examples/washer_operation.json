@@ -1,0 +1,36 @@
+{
+  "il": 0,
+  "id": "00000000-0000-0000-0000-000000000000",
+  "source": "rusthinq",
+  "kind": "washer",
+  "label": "Washer",
+  "props": {
+    "available": {
+      "type": "binary",
+      "role": "available"
+    },
+    "state": {
+      "type": "select",
+      "role": "operation_state",
+      "options": [
+        "stopped",
+        "running",
+        "paused",
+        "error",
+        "washing",
+        "rinsing",
+        "spinning"
+      ]
+    },
+    "remaining": {
+      "type": "number",
+      "role": "remaining_time",
+      "unit": "min",
+      "class": "duration"
+    },
+    "door_lock": {
+      "type": "binary",
+      "class": "running"
+    }
+  }
+}
