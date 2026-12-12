@@ -342,7 +342,7 @@ Access: `ro` read only; `rw` writable, and a producer MUST NOT declare it read o
 | `start` `pause` `return_home` `locate` | trigger | rw | | start or resume cleaning, pause, send to the dock, make it announce itself |
 | `battery` | number | ro | `%` | battery charge of the device |
 | `operation_state` | select | ro | `stopped`, `running`, `paused`, `error` | what an appliance with a programme or cycle (washer, dryer, dishwasher, oven) is doing now; the device's own phases (`washing`, `rinsing`, `spinning`, `drying`) are additions, each nearer in meaning to `running` |
-| `remaining_time` | number | ro | `min` | time left in the current programme or cycle; `0` or absent when none is running |
+| `remaining_time` | number | ro | `min` or `s` | time left in the current programme or cycle; `0` or absent when none is running. A consumer reads the unit |
 
 - **O-6** `available`, `current_*`, `action`, `color_mode`, `cover_state`, `lock_state`, `alarm_state`, `vacuum_state`, `operation_state`, `remaining_time` and `battery` are read only, and a producer
   MUST NOT declare them `rw`.
