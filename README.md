@@ -20,6 +20,8 @@ has, and which of them can be written. Specification only; no code in any langua
 - [il-rationale.md](il-rationale.md): worked examples per device, design history, decisions,
   changelog, open points.
 - [il-consumers.md](il-consumers.md): notes for writing a consumer.
+- [examples/mqtt-quickstart.md](examples/mqtt-quickstart.md): register, monitor, control and remove a
+  device by hand with `mosquitto_pub` and `mosquitto_sub`.
 - [examples/](examples/): example descriptors (illustrative, not a device catalogue);
   [examples/invalid/](examples/invalid/) holds descriptors the schema must reject, each naming
   the rule it breaks in `x-violates`.
