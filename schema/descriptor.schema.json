@@ -192,6 +192,10 @@
             "config"
           ]
         },
+        "enabled_by_default": {
+          "type": "boolean",
+          "description": "false: registered but not in use until the user turns it on (il.md 11.4). Default true."
+        },
         "x-mqtt": {
           "type": "object",
           "properties": {
@@ -380,6 +384,9 @@
               },
               "rw": {
                 "const": false
+              },
+              "enabled_by_default": {
+                "const": true
               }
             }
           }

@@ -48,7 +48,9 @@ Non-role fields map too. A property `class` maps to a supported Home Assistant `
 when the platform recognises it; spellings are not always identical (`datetime` maps to
 `timestamp`; a writable `time` text maps to a `time` entity). `series: counter` normally maps to `state_class: total_increasing`, and `gauge`
 to `measurement`, subject to that platform's device-class restrictions. `category` maps to
-`entity_category`. Unknown classes do not prevent the property from being used.
+`entity_category`. `enabled_by_default: false` maps to `entity_registry_enabled_default = False`: the entity is
+registered disabled, and Home Assistant keeps the user's later choice (N-3). Unknown classes do not prevent the
+property from being used.
 
 Property types map the same way: `event` is an event entity (Home Assistant `event`, one `options` entry per event type), `trigger` is a button (Home Assistant `button`), and a
 plain control with `requires` can be shown unavailable while its condition does not hold (the
