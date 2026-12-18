@@ -1,0 +1,34 @@
+{
+  "il": 0,
+  "id": "00000000-0000-0000-0000-000000000000",
+  "source": "tuya",
+  "kind": "switch",
+  "label": "Metering plug",
+  "props": {
+    "available": {
+      "type": "binary",
+      "role": "available"
+    },
+    "switch_1": {
+      "type": "binary",
+      "rw": true,
+      "role": "on"
+    },
+    "cur_power": {
+      "type": "number",
+      "class": "power",
+      "unit": "W"
+    },
+    "refresh_interval": {
+      "type": "number",
+      "rw": true,
+      "category": "config",
+      "label": "Refresh interval",
+      "unit": "s",
+      "min": 0,
+      "max": 86400,
+      "step": 1,
+      "enabled_by_default": false
+    }
+  }
+}

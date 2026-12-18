@@ -176,6 +176,7 @@ What the tenth device changed:
 
 ### Unreleased
 
+- Add the property field `enabled_by_default` (default `true`): `false` asks a consumer to register the property but keep it out of use until the user turns it on (section 11.4, N-1 to N-4). For a setting only some units of a model need, such as the refresh interval of a Tuya metering plug. A consumer that does not know it shows the property as before (X-1). Additive; `il` remains `0`.
 - Add M-17: a producer publishes its presence, descriptors and current values again after every broker (re)connection, because a broker may lose retained messages (Homey's in-app broker keeps none across a restart). Producers that already did so are unchanged; `il` remains `0`.
 - Add the class `battery` on a read-only `select`: the battery as a level (`critical`, `low`, `medium`, `high`, `full`; L-6), for devices such as LG's robot vacuums that report no percentage. A consumer that does not know it shows a select, as before (L-1). Additive; `il` remains `0`.
 - Add the roles `operation_state` (`stopped`, `running`, `paused`, `error`, from Matter's Operational State cluster) and `remaining_time` (minutes or seconds), for appliances that run a programme: washers, dryers, dishwashers, ovens. Additive; `il` remains `0`.

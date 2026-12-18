@@ -122,6 +122,7 @@ A device is a set of **typed properties**. A property with a standard meaning ca
 | `class` | all | What the value is (section 11.1). Not the same as the descriptor's `class`. |
 | `series` | number | `gauge` (default): the value goes up and down. `counter`: a running total that only grows and starts again from zero (energy of a cycle, water dispensed today). |
 | `category` | all | `diagnostic` or `config` (section 11.3). Absent means an ordinary property. |
+| `enabled_by_default` | all | `false` if a consumer should keep the property out of use until the user turns it on (section 11.4). Default `true`. |
 | `src` | all | Opaque origin hint (a protocol tag, a Tuya dp id). |
 | `content_type` | image | Media type of the image bytes; defaults to `image/png`. |
 | `data` | event | The fields an occurrence may carry (section 4): field name → `{ "type", "options", "unit", "class", "label" }`, `type` one of `binary`, `number`, `select`, `text`. |
@@ -519,6 +520,18 @@ cluster. An air monitor has no composite: it is these properties on any kind.
 - **T-1** `diagnostic`: read only, or a `trigger`, of interest when troubleshooting (fault codes, locks,
   counters, a factory reset). `config`: a setting rather than an everyday control.
 - **T-2** A consumer MAY hide or group by category; nothing else changes.
+
+### 11.4 Enabled by default
+
+- **N-1** `enabled_by_default: false` marks a property most owners of the device do not need, such as a setting that
+  helps only some units of a model. It is a hint about presentation: the property's values, writes and checks are those
+  of any other property, and a producer MUST NOT rely on it to keep a control from being used (S-1 applies regardless).
+- **N-2** A consumer that can register a property without putting it in use SHOULD do so for one that is `false`, and
+  let the user turn it on. One that cannot MAY show it as an ordinary property or leave it out.
+- **N-3** The hint counts when the consumer first registers the property. A consumer MUST NOT undo the user's choice
+  because a later descriptor repeats, adds or drops it.
+- **N-4** A producer MUST NOT set it to `false` on `available`, and SHOULD NOT on another property with a `role`: a
+  composite is built from those.
 
 ## 12. Safety
 
